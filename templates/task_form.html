@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить задание</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>{{ "Редактировать" if task else "Новое задание" }}</h2>
+
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <!-- Подтема -->
+                    <div class="mb-3">
+                        <label class="form-label">Подтема</label>
+                        <select class="form-select" name="subtopic_id" required>
+                            {% for grade in grades %}
+                                {% for topic in grade.topics %}
+                                    {% for subtopic in topic.subtopics %}
+                                    <option value="{{ subtopic.id }}"
+                                        {{ 'selected' if task and task.subtopic_id == subtopic.id }}>
+                                        {{ grade.name }} → {{ topic.name }} → {{ subtopic.name }}
+                                    </option>
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Текст задания -->
+                    <div class="mb-3">
+                        <label class="form-label">Текст задания</label>
+                        <textarea class="form-control" name="task_text" rows="2" required>{{ task.task_text if task else '' }}</textarea>
+                    </div>
+
+                    <!-- Формула -->
+                    <div class="mb-3">
+                        <label class="form-label">Формула (LaTeX, без $)</label>
+                        <textarea class="form-control font-monospace" name="formula" rows="2"
+                                  id="formula-input"
+                                  oninput="updatePreview()">{{ task.formula if task else '' }}</textarea>
+                    </div>
+
+                    <!-- Ответ текст -->
+                    <div class="mb-3">
+                        <label class="form-label">Ответ (текст)</label>
+                        <input type="text" class="form-control" name="answer_text"
+                               value="{{ task.answer_text if task else '' }}">
+                    </div>
+
+                    <!-- Ответ формула -->
+                    <div class="mb-3">
+                        <label class="form-label">Ответ (LaTeX)</label>
+                        <textarea class="form-control font-monospace" name="answer_formula" rows="2"
+                                  id="answer-input"
+                                  oninput="updateAnswerPreview()">{{ task.answer_formula if task else '' }}</textarea>
+                    </div>
+
+                    <!-- Сложность -->
+                    <div class="mb-3">
+                        <label class="form-label">Сложность</label>
+                        <select class="form-select" name="difficulty">
+                            <option value="1" {{ 'selected' if task and task.difficulty == 1 }}>★☆☆☆☆</option>
+                            <option value="2" {{ 'selected' if task and task.difficulty == 2 }}>★★☆☆☆</option>
+                            <option value="3" {{ 'selected' if task and task.difficulty == 3 }}>★★★☆☆</option>
+                            <option value="4" {{ 'selected' if task and task.difficulty == 4 }}>★★★★☆</option>
+                            <option value="5" {{ 'selected' if task and task.difficulty == 5 }}>★★★★★</option>
+                        </select>
+                    </div>
+
+                    <a href="/" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+
+                <!-- Предпросмотр -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Предпросмотр формулы:</label>
+                    <div id="formula-preview" class="p-3 bg-light rounded mb-3" style="min-height:60px"></div>
+
+                    <label class="form-label fw-bold">Предпросмотр ответа:</label>
+                    <div id="answer-preview" class="p-3 bg-light rounded" style="min-height:60px"></div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function updatePreview() {
+            var latex = document.getElementById('formula-input').value;
+            var preview = document.getElementById('formula-preview');
+            if (latex.trim()) {
+                try {
+                    katex.render(latex, preview, {displayMode: true, throwOnError: false});
+                } catch(e) {
+                    preview.textContent = 'Ошибка: ' + e.message;
+                }
+            } else {
+                preview.textContent = '';
+            }
+        }
+
+        function updateAnswerPreview() {
+            var latex = document.getElementById('answer-input').value;
+            var preview = document.getElementById('answer-preview');
+            if (latex.trim()) {
+                try {
+                    katex.render(latex, preview, {displayMode: true, throwOnError: false});
+                } catch(e) {
+                    preview.textContent = 'Ошибка: ' + e.message;
+                }
+            } else {
+                preview.textContent = '';
+            }
+        }
+
+        updatePreview();
+        updateAnswerPreview();
+    </script>
+</body>
+</html>

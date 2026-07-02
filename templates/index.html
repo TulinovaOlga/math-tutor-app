@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Банк заданий</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Банк заданий</h1>
+        <p>Если вы видите этот текст — Flask работает!</p>
+
+        <h3>Классы:</h3>
+        {% for grade in grades %}
+            <button class="btn btn-primary m-1">{{ grade.name }}</button>
+        {% endfor %}
+
+        {% if not grades %}
+            <p class="text-danger">База пуста — классы не найдены</p>
+        {% endif %}
+    </div>
+</body>
+</html>
