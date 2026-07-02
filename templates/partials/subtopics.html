@@ -1,0 +1,11 @@
+<label class="form-label fw-bold mt-2">Подтема:</label>
+<div class="list-group">
+    {% for subtopic in subtopics %}
+    <button class="list-group-item list-group-item-action"
+            hx-get="/tasks/list?subtopic_id={{ subtopic.id }}"
+            hx-target="#tasks-container"
+            hx-swap="innerHTML">
+        {{ subtopic.name }}
+    </button>
+    {% endfor %}
+</div>
